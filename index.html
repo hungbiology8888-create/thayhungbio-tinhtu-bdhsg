@@ -169,6 +169,17 @@ footer{border-top:1px solid var(--line);padding:26px 0 44px;margin-top:84px;colo
 .cs-wrap .eyebrow{color:#ffd27a}.cs-wrap h2{color:#fff}.cs-wrap p.t{color:rgba(255,255,255,.88)}
 .cs-tags span{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.28)}
 .cs-wrap .btn.main{background:#fff;color:#33357a;box-shadow:0 14px 30px -12px rgba(0,0,0,.5)}
+/*XMAS*/
+.xmw{position:relative;display:inline-block;flex:none;line-height:0}
+.xmh{position:absolute;pointer-events:none;z-index:3;width:70%;left:-14%;top:-30%;transform:rotate(-14deg);filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.xmh svg{display:block;width:100%;height:auto}
+.xmh.lb{display:block!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;width:66px;left:auto;top:auto;right:44px;bottom:54px;transform:translateZ(80px) rotate(-14deg)}
+#xmsnow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+#xmtg{position:fixed;left:14px;bottom:14px;z-index:61;width:42px;height:42px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);background:linear-gradient(135deg,#c8283e,#8f1530);color:#fff;font-size:19px;line-height:1;cursor:pointer;box-shadow:0 10px 22px -8px rgba(143,21,48,.8);transition:transform .2s,opacity .2s}
+#xmtg:hover{transform:scale(1.1)}#xmtg.off{opacity:.55;filter:grayscale(.6)}
+@media(max-width:560px){#xmtg{left:10px;bottom:10px;width:38px;height:38px;font-size:17px}}
+@media(prefers-reduced-motion:reduce){#xmsnow{display:none}}
+/*/XMAS*/
 </style>
 
 <div class="wrap">
@@ -415,4 +426,27 @@ footer{border-top:1px solid var(--line);padding:26px 0 44px;margin-top:84px;colo
 })();
 </script>
 
+<script>/*XMAS-JS*/
+(function(){
+var d=new Date(),m=d.getMonth(),dd=d.getDate();
+if(!(m===11||(m===0&&dd<=15)||/[?&]xmas=1/.test(location.search)))return;
+var HAT='<svg viewBox="0 0 120 100" aria-hidden="true"><path d="M14 74C18 38 44 8 82 12c14 2 22 12 22 24 0 12 4 26 10 38z" fill="#d8283f"/><path d="M14 74C20 44 40 18 70 12c-14 12-24 34-26 62z" fill="#b01a30" opacity=".55"/><path d="M60 22c14-2 26 6 30 16" stroke="#ff7b8e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/><rect x="6" y="66" width="116" height="24" rx="12" fill="#fff"/><rect x="6" y="66" width="116" height="9" rx="4.5" fill="#e9eef8"/><circle cx="104" cy="22" r="13" fill="#fff"/><circle cx="100" cy="18" r="5" fill="#eef2fa"/></svg>';
+function hat(img,lb){if(!img)return;if(lb){var q=document.createElement('span');q.className='xmh lb';q.innerHTML=HAT;img.parentNode.appendChild(q);return}if(img.parentNode.className.indexOf('xmw')>-1)return;var w=document.createElement('span');w.className='xmw';img.parentNode.insertBefore(w,img);w.appendChild(img);var h=document.createElement('span');h.className='xmh';h.innerHTML=HAT;w.appendChild(h)}
+hat(document.querySelector('.brand img'));hat(document.querySelector('.logoBadge'),1);
+var on=true;try{on=localStorage.getItem('xm')!=='0'}catch(e){}
+var cv=document.createElement('canvas');cv.id='xmsnow';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);
+var tg=document.createElement('button');tg.id='xmtg';tg.type='button';tg.textContent='\u2744';tg.title='B\u1eadt/t\u1eaft tuy\u1ebft r\u01a1i';tg.setAttribute('aria-label','B\u1eadt hoặc t\u1eaft hiệu ứng tuyết rơi');document.body.appendChild(tg);
+var c=cv.getContext('2d'),W=0,H=0,P=[],raf=0,dpr=Math.min(window.devicePixelRatio||1,2);
+function size(){W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;c.setTransform(dpr,0,0,dpr,0,0);var n=Math.round(Math.min(110,Math.max(36,W/14)));while(P.length<n)P.push(mk(true));P.length=n}
+function mk(r){var z=Math.random();return{x:Math.random()*W,y:r?Math.random()*H:-10,r:1+z*z*3.4,v:.35+z*1.1,s:Math.random()*6.28,a:.015+Math.random()*.02,o:.45+z*.5}}
+function step(){c.clearRect(0,0,W,H);for(var i=0;i<P.length;i++){var p=P[i];p.y+=p.v;p.s+=p.a;p.x+=Math.sin(p.s)*.45+.12;if(p.y>H+8||p.x>W+8){P[i]=mk(false);P[i].x=Math.random()*W;continue}c.beginPath();c.fillStyle='rgba(255,255,255,'+p.o+')';c.shadowColor='rgba(120,150,220,.55)';c.shadowBlur=p.r>2.4?4:2;c.arc(p.x,p.y,p.r,0,6.283);c.fill()}raf=requestAnimationFrame(step)}
+function run(){if(!raf&&on){size();raf=requestAnimationFrame(step)}}
+function stop(){cancelAnimationFrame(raf);raf=0;c.clearRect(0,0,W,H)}
+function set(v){on=v;tg.classList.toggle('off',!v);tg.setAttribute('aria-pressed',v);try{localStorage.setItem('xm',v?'1':'0')}catch(e){}v?run():stop()}
+tg.onclick=function(){set(!on)};
+addEventListener('resize',function(){if(on)size()});
+document.addEventListener('visibilitychange',function(){if(document.hidden)stop();else if(on)run()});
+set(on);
+})();
+/*/XMAS-JS*/</script>
 </html>
